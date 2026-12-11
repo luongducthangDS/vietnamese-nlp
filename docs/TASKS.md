@@ -9,3 +9,8 @@
 - [ ] Add product titles / banking text as an explicit "out of scope" class and re-measure OOD leak (product titles leak 26 %)
 - [ ] Relabel the obvious label-noise errors listed in `docs/REPORT.md` and measure the effect
 - [x] CI workflow `.github/workflows/tests.yml` (2026-12-11): runs `pytest --ignore=tests/test_api.py`; test_core needs no models. Not yet run on GitHub (unverified there).
+
+## Approved 2026-12-11 (user approved the night-run proposals, top to bottom)
+- [ ] Fix `vnlp.data.download()` for VSFC/bank parquet: use `resolve/refs%2Fconvert%2Fparquet/default/<split>/0000.parquet` (the `api/.../parquet` URL returns 400); add a test for the URL builder
+- [ ] Put PhoBERT NER results (micro-F1 0.560 vs CRF 0.501) into `docs/REPORT.md` with per-entity F1; regenerate the gitignored preds `report.py` needs on CPU
+- [ ] Update `docs/PRD.md`: PhoBERT NER is done, no longer a non-goal (user approved 2026-12-11). The OOD class and relabel tasks stay non-goals
