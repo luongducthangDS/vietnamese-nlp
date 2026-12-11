@@ -48,3 +48,9 @@ def test_phobert_name_env_override(monkeypatch):
     assert importlib.reload(ph).NAME == "vinai/phobert-base"
     monkeypatch.delenv("PHOBERT_NAME")
     assert importlib.reload(ph).NAME == "vinai/phobert-base-v2"
+
+
+def test_parquet_url_uses_convert_branch():
+    from vnlp.data import SOURCES, parquet_url
+    assert parquet_url("a/b", "test") == "datasets/a/b/resolve/refs%2Fconvert%2Fparquet/default/test/0000.parquet"
+    assert all("api/" not in v for v in SOURCES.values())

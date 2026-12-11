@@ -11,10 +11,15 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 HF = "https://huggingface.co/"
+def parquet_url(repo: str, split: str) -> str:
+    # HF's auto-converted parquet branch; the `api/.../parquet` listing URL returns 400.
+    return f"datasets/{repo}/resolve/refs%2Fconvert%2Fparquet/default/{split}/0000.parquet"
+
+
 SOURCES = {
-    **{f"vsfc_{s}.parquet": f"api/datasets/uitnlp/vietnamese_students_feedback/parquet/default/{s}/0.parquet"
+    **{f"vsfc_{s}.parquet": parquet_url("uitnlp/vietnamese_students_feedback", s)
        for s in ("train", "validation", "test")},
-    "bank_test.parquet": "api/datasets/iaiuet/banking_sentiment_vietnamese/parquet/default/test/0.parquet",
+    "bank_test.parquet": parquet_url("iaiuet/banking_sentiment_vietnamese", "test"),
     **{f"ner_{s}.jsonl": f"datasets/tnhyen/vietnamese-ecommerce-ner/resolve/main/{s}.jsonl"
        for s in ("train", "validation", "test")},
 }
