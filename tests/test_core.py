@@ -38,3 +38,13 @@ def test_ood_stats_separable():
     p_out = np.tile([0.3, 0.3, 0.2, 0.2], (100, 1))
     s = ood_stats(p_in, p_out, tau=0.9)
     assert s["AUROC"] == 1.0 and s["FPR@95TPR"] == 0.0 and s["ood_auto_routed"] == 0.0
+
+
+def test_phobert_name_env_override(monkeypatch):
+    import importlib
+
+    import vnlp.phobert as ph
+    monkeypatch.setenv("PHOBERT_NAME", "vinai/phobert-base")
+    assert importlib.reload(ph).NAME == "vinai/phobert-base"
+    monkeypatch.delenv("PHOBERT_NAME")
+    assert importlib.reload(ph).NAME == "vinai/phobert-base-v2"

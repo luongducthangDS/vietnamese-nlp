@@ -6,10 +6,11 @@ Read first: [docs/RULES.md](docs/RULES.md) > [docs/PRD.md](docs/PRD.md) > [ARCHI
 
 ## State (2026-11-11)
 - Done 2026-11-10: PhoBERT topic macro-F1 0.800 vs TF-IDF 0.750; OOD AUROC 0.956; 85 % auto-routed at 95.1 % accuracy. Details in `docs/PROGRESS.md`.
-- Not done: PhoBERT NER (GPU). Next: top unchecked item in `docs/TASKS.md`.
+- 2026-12-11: PhoBERT NER done on CPU with open phobert-base v1 (micro-F1 0.560 vs CRF 0.501), not yet in REPORT.md. Next: top unchecked item in `docs/TASKS.md`.
 
 ## Gotchas
 - Use `.venv` in this folder (the shell default `python` is DocuMindAI's venv).
 - `SQLAlchemy==2.0.36` is pinned: 2.1.x breaks MLflow 2.19 (`FallbackAsyncAdaptedQueuePool`).
 - MLflow metric names cannot contain `@` (report.py replaces it with `_at_`).
 - `artifacts/phobert_topic/` (517 MB) is gitignored; retrain or copy it manually.
+- `vinai/phobert-base-v2` is gated (401) for unauthenticated runs; set `PHOBERT_NAME=vinai/phobert-base` to use the open v1.

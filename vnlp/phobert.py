@@ -3,6 +3,7 @@
 Runs on CPU (≈1 h for topic on a 12-thread laptop) or GPU (Colab: minutes). Same code path.
 """
 import copy
+import os
 import random
 import time
 
@@ -16,7 +17,7 @@ from transformers import (AutoModelForSequenceClassification, AutoModelForTokenC
 
 from vnlp.data import segment
 
-NAME = "vinai/phobert-base-v2"
+NAME = os.environ.get("PHOBERT_NAME", "vinai/phobert-base-v2")  # base-v2 is gated on HF; "vinai/phobert-base" is open
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 

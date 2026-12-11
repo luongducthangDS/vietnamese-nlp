@@ -18,5 +18,8 @@ Public at github.com/luongducthangDS/vietnamese-nlp.
 - Added CI workflow (tests.yml). Locally the same command gives 4 passed; the workflow itself has not run on GitHub. test_api.py is excluded because it needs gitignored artifacts.
 - Skipped TASKS items 2 and 3: PRD lists them as non-goals; item 1 needs a GPU.
 
+- PhoBERT NER trained on CPU (8 epochs, ~6 min/epoch) with `vinai/phobert-base` v1, not v2 (v2 returns 401 gated). Span micro-F1 on ViEcomNER test 0.560 (seqeval, exact match) vs CRF 0.501; best val 0.569. Per-type/macro not computed; report not regenerated. Model in gitignored `artifacts/phobert_ner/`.
+- `vnlp.data.download()` is broken for VSFC/bank parquet (HF `api/.../parquet` URL returns 400; `resolve/refs%2Fconvert%2Fparquet/default/<split>/0000.parquet` returns 200). NER jsonl URLs still work. Not fixed.
+
 ## Next step
-Top unchecked item in `TASKS.md`: PhoBERT NER on GPU.
+Top unchecked item in `TASKS.md` (items 2–3 conflict with PRD non-goals).
