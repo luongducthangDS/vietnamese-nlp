@@ -14,5 +14,9 @@ Public at github.com/luongducthangDS/vietnamese-nlp.
 - Most confident PhoBERT "errors" are label noise in UIT-VSFC.
 - PhoBERT NER not trained.
 
+## 2026-12-11
+- Added CI workflow (tests.yml). Locally the same command gives 4 passed; the workflow itself has not run on GitHub. test_api.py is excluded because it needs gitignored artifacts.
+- Skipped TASKS items 2 and 3: PRD lists them as non-goals; item 1 needs a GPU.
+
 ## Next step
 Top unchecked item in `TASKS.md`: PhoBERT NER on GPU.

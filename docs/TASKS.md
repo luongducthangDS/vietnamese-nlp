@@ -8,4 +8,4 @@
 - [ ] PhoBERT NER on GPU via `notebooks/colab_phobert.ipynb`, then rerun the report
 - [ ] Add product titles / banking text as an explicit "out of scope" class and re-measure OOD leak (product titles leak 26 %)
 - [ ] Relabel the obvious label-noise errors listed in `docs/REPORT.md` and measure the effect
-- [ ] CI workflow running the tests (none yet) (unverified: whether tests need downloaded models)
+- [x] CI workflow `.github/workflows/tests.yml` (2026-12-11): runs `pytest --ignore=tests/test_api.py`; test_core needs no models. Not yet run on GitHub (unverified there).
