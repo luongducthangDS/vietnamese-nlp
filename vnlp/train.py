@@ -35,13 +35,18 @@ def run_classic() -> None:
             for split, df in (("val", va), ("test", te), ("ood", ood)):
                 save_pred(name, task, split, classic.proba(m, df["text"]))
 
+    params["crf_ner"] = run_crf_ner()
+    (ART / "classic_params.json").write_text(json.dumps(params, indent=2))
+
+
+def run_crf_ner() -> dict:
     ner_tr, ner_va, ner_te = load_ner("train"), load_ner("validation"), load_ner("test")
     crf, p = classic.fit_crf(ner_tr, ner_va)
     classic.save(crf, ART / "crf_ner.joblib")
-    params["crf_ner"] = p
+    PRED.mkdir(parents=True, exist_ok=True)
     pred = crf.predict([classic.sent_features(s["tokens"]) for s in ner_te])
     (PRED / "crf__ner__test.json").write_text(json.dumps([[str(t) for t in s] for s in pred]))
-    (ART / "classic_params.json").write_text(json.dumps(params, indent=2))
+    return p
 
 
 def run_phobert_topic() -> None:
@@ -70,4 +75,4 @@ def run_phobert_ner() -> None:
 
 
 if __name__ == "__main__":
-    {"classic": run_classic, "phobert": run_phobert_topic, "phobert-ner": run_phobert_ner}[sys.argv[1]]()
+    {"classic": run_classic, "phobert": run_phobert_topic, "phobert-ner": run_phobert_ner, "crf-ner": run_crf_ner}[sys.argv[1]]()

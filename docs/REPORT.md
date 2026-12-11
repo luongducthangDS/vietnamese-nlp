@@ -75,18 +75,33 @@ Human-review policy (threshold chosen on validation for ≥95% accuracy on auto-
 | Model | Micro-F1 | Macro-F1 |
 |---|---|---|
 | CRF (hand-crafted features) | 0.5013 | 0.4916 |
+| PhoBERT token classification (open phobert-base v1, CPU) | 0.5602 | 0.4287 |
 
-Ten most frequent entity types, CRF (hand-crafted features):
+F1 per entity type (test), most frequent first:
 
-| Entity | Support | Precision | Recall | F1 |
-|---|---|---|---|---|
-| PRODUCT_TYPE | 440 | 0.532 | 0.470 | 0.499 |
-| COMPAT | 161 | 0.667 | 0.596 | 0.630 |
-| BRAND | 160 | 0.644 | 0.644 | 0.644 |
-| ATTRIBUTE | 145 | 0.308 | 0.303 | 0.306 |
-| STYLE | 145 | 0.340 | 0.221 | 0.268 |
-| MODEL | 126 | 0.486 | 0.548 | 0.515 |
-| TARGET_GROUP | 119 | 0.845 | 0.689 | 0.759 |
-| EFFECT | 117 | 0.557 | 0.419 | 0.478 |
-| MATERIAL | 78 | 0.537 | 0.372 | 0.439 |
-| SIZE | 72 | 0.603 | 0.486 | 0.538 |
+| Entity | Support | crf F1 | phobert F1 |
+|---|---|---|---|
+| PRODUCT_TYPE | 440 | 0.499 | 0.557 |
+| COMPAT | 161 | 0.630 | 0.725 |
+| BRAND | 160 | 0.644 | 0.788 |
+| ATTRIBUTE | 145 | 0.306 | 0.400 |
+| STYLE | 145 | 0.268 | 0.358 |
+| MODEL | 126 | 0.515 | 0.615 |
+| TARGET_GROUP | 119 | 0.759 | 0.734 |
+| EFFECT | 117 | 0.478 | 0.587 |
+| MATERIAL | 78 | 0.439 | 0.385 |
+| SIZE | 72 | 0.538 | 0.629 |
+| COMPONENT | 63 | 0.247 | 0.263 |
+| OCCASION | 58 | 0.302 | 0.426 |
+| SPEC | 57 | 0.505 | 0.612 |
+| QUANTITY | 33 | 0.687 | 0.676 |
+| VOLUME_WEIGHT | 30 | 0.681 | 0.818 |
+| COLOR | 22 | 0.537 | 0.407 |
+| CONNECTIVITY | 22 | 0.353 | 0.368 |
+| INGREDIENT | 15 | 0.000 | 0.074 |
+| CAPACITY | 12 | 0.571 | 0.235 |
+| ORIGIN | 10 | 0.706 | 0.632 |
+| BODY_PART | 7 | 0.364 | 0.000 |
+| POWER | 7 | 0.769 | 0.000 |
+| CONCENTRATION | 2 | 1.000 | 0.000 |
+| SKIN_TYPE | 0 | 0.000 | 0.000 |

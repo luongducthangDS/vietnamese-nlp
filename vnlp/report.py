@@ -24,6 +24,7 @@ ART, PRED, DOCS = ROOT / "artifacts", ROOT / "artifacts" / "preds", ROOT / "docs
 TARGET_ACC = 0.95
 NAMES = {"tfidf_lr": "TF-IDF + Logistic Regression", "tfidf_svm": "TF-IDF + linear SVM (calibrated)",
          "phobert": "PhoBERT-base-v2 fine-tuned"}
+PHOBERT_NER_LABEL = "PhoBERT token classification (open phobert-base v1, CPU)"
 
 
 def load(model, task, split):
@@ -84,6 +85,43 @@ def plot_cm(cm: np.ndarray, labels: list[str], title: str, path: Path) -> None:
     fig.tight_layout()
     fig.savefig(path, dpi=120)
     plt.close(fig)
+
+
+def ner_section(results: dict) -> list[str]:
+    """NER table + per-entity F1 (both models side by side, sorted by support). Empty if no preds exist."""
+    gold = [s["tags"] for s in load_ner("test")]
+    models = (("crf", "CRF (hand-crafted features)"), ("phobert", PHOBERT_NER_LABEL))
+    reps = {}
+    for model, label in models:
+        p = PRED / f"{model}__ner__test.json"
+        if p.exists():
+            pred = json.loads(p.read_text())
+            reps[model] = (label, span_f1(gold, pred), span_report(gold, pred, output_dict=True, zero_division=0))
+            results[f"{model}_ner"] = {"micro_f1": reps[model][1], "macro_f1": reps[model][2]["macro avg"]["f1-score"]}
+    if not reps:
+        return []
+    L = ["## Task: NER (ViEcomNER, 24 entity types, span-level, exact match)", "",
+         "| Model | Micro-F1 | Macro-F1 |", "|---|---|---|"]
+    for label, f1, rep in reps.values():
+        L.append(f"| {label} | {f1:.4f} | {rep['macro avg']['f1-score']:.4f} |")
+    first = next(iter(reps.values()))[2]
+    ents = sorted((k for k in first if k not in ("micro avg", "macro avg", "weighted avg")), key=lambda k: -first[k]["support"])
+    head = " | ".join(f"{m} F1" for m in reps)
+    L += ["", "F1 per entity type (test), most frequent first:", "", f"| Entity | Support | {head} |", "|---|---|" + "---|" * len(reps)]
+    for k in ents:
+        L.append(f"| {k} | {int(first[k]['support'])} | " + " | ".join(f"{r[2][k]['f1-score']:.3f}" if k in r[2] else "-" for r in reps.values()) + " |")
+    return L
+
+
+def main_ner() -> None:
+    """Rewrite only the NER section of docs/REPORT.md (topic/sentiment need gitignored preds that may be absent)."""
+    text = (DOCS / "REPORT.md").read_text(encoding="utf-8")
+    head = text.split("## Task: NER")[0].rstrip("\n")
+    results = json.loads((ART / "results.json").read_text())
+    sec = ner_section(results)
+    (DOCS / "REPORT.md").write_text(head + "\n\n" + "\n".join(sec) + "\n", encoding="utf-8")
+    (ART / "results.json").write_text(json.dumps(results, indent=2, default=float))
+    print("\n".join(sec))
 
 
 def main() -> None:
@@ -168,26 +206,7 @@ def main() -> None:
                 L.append(f"| {te['text'][i][:110]} | {labels[y_te[i]]} | {labels[pred[i]]} | {conf[i]:.2f} |")
         L.append("")
 
-    ner_te = load_ner("test")
-    gold = [s["tags"] for s in ner_te]
-    ner_rows = []
-    for model, label in (("crf", "CRF (hand-crafted features)"), ("phobert", "PhoBERT-base-v2 token classification")):
-        p = PRED / f"{model}__ner__test.json"
-        if p.exists():
-            pred = json.loads(p.read_text())
-            rep = span_report(gold, pred, output_dict=True, zero_division=0)
-            ner_rows.append((label, span_f1(gold, pred), rep))
-            results[f"{model}_ner"] = {"micro_f1": span_f1(gold, pred), "macro_f1": rep["macro avg"]["f1-score"]}
-    if ner_rows:
-        L += ["## Task: NER (ViEcomNER, 24 entity types, span-level, exact match)", "",
-              "| Model | Micro-F1 | Macro-F1 |", "|---|---|---|"]
-        for label, f1, rep in ner_rows:
-            L.append(f"| {label} | {f1:.4f} | {rep['macro avg']['f1-score']:.4f} |")
-        label, _, rep = max(ner_rows, key=lambda x: x[1])
-        top = sorted((k for k in rep if k not in ("micro avg", "macro avg", "weighted avg")), key=lambda k: -rep[k]["support"])[:10]
-        L += ["", f"Ten most frequent entity types, {label}:", "", "| Entity | Support | Precision | Recall | F1 |", "|---|---|---|---|---|"]
-        for k in top:
-            L.append(f"| {k} | {int(rep[k]['support'])} | {rep[k]['precision']:.3f} | {rep[k]['recall']:.3f} | {rep[k]['f1-score']:.3f} |")
+    L += ner_section(results)
 
     (DOCS / "REPORT.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     (ART / "thresholds.json").write_text(json.dumps(thresholds, indent=2))
@@ -196,4 +215,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main_ner() if sys.argv[1:] == ["ner"] else main()

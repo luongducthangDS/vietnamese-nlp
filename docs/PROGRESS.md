@@ -12,14 +12,14 @@ Public at github.com/luongducthangDS/vietnamese-nlp.
 ## Known weaknesses
 - `others` class weak (F1 0.53, recall 0.46).
 - Most confident PhoBERT "errors" are label noise in UIT-VSFC.
-- PhoBERT NER not trained.
+- PhoBERT NER (open v1) beats CRF on micro-F1 but loses on macro-F1 (0.429 vs 0.492): it scores 0 on rare types (POWER, BODY_PART, CONCENTRATION, support ≤7).
 
 ## 2026-12-11
 - Added CI workflow (tests.yml). Locally the same command gives 4 passed; the workflow itself has not run on GitHub. test_api.py is excluded because it needs gitignored artifacts.
 - Skipped TASKS items 2 and 3: PRD lists them as non-goals; item 1 needs a GPU.
 
-- PhoBERT NER trained on CPU (8 epochs, ~6 min/epoch) with `vinai/phobert-base` v1, not v2 (v2 returns 401 gated). Span micro-F1 on ViEcomNER test 0.560 (seqeval, exact match) vs CRF 0.501; best val 0.569. Per-type/macro not computed; report not regenerated. Model in gitignored `artifacts/phobert_ner/`.
+- PhoBERT NER trained on CPU (8 epochs, ~6 min/epoch) with `vinai/phobert-base` v1, not v2 (v2 returns 401 gated). Span micro-F1 on ViEcomNER test 0.560 (seqeval, exact match) vs CRF 0.501; best val 0.569. Per-type and macro F1 now in REPORT.md (2026-12-12). Model in gitignored `artifacts/phobert_ner/`.
 - `vnlp.data.download()` is broken for VSFC/bank parquet (HF `api/.../parquet` URL returns 400; `resolve/refs%2Fconvert%2Fparquet/default/<split>/0000.parquet` returns 200). NER jsonl URLs still work. Fixed 2026-12-12 via `parquet_url()` (HEAD on val/bank URLs gave 200; full download not re-run; test checks URL builder only).
 
 ## Next step
-Top unchecked item in `TASKS.md` (items 2–3 conflict with PRD non-goals).
+Next: update PRD (NER no longer a non-goal) — top unchecked approved item; OOD class and relabel stay non-goals.

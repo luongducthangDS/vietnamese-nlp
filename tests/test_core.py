@@ -54,3 +54,20 @@ def test_parquet_url_uses_convert_branch():
     from vnlp.data import SOURCES, parquet_url
     assert parquet_url("a/b", "test") == "datasets/a/b/resolve/refs%2Fconvert%2Fparquet/default/test/0000.parquet"
     assert all("api/" not in v for v in SOURCES.values())
+
+
+def test_ner_section_lists_both_models_per_entity(tmp_path, monkeypatch):
+    import json
+
+    from vnlp import report
+    gold = [["B-BRAND", "O", "B-MODEL"], ["O", "B-BRAND", "I-BRAND"]]
+    monkeypatch.setattr(report, "load_ner", lambda split: [{"tags": g} for g in gold])
+    monkeypatch.setattr(report, "PRED", tmp_path)
+    (tmp_path / "crf__ner__test.json").write_text(json.dumps([["O", "O", "O"], gold[1]]))
+    (tmp_path / "phobert__ner__test.json").write_text(json.dumps(gold))
+    res = {}
+    out = "\n".join(report.ner_section(res))
+    assert res["phobert_ner"]["micro_f1"] == 1.0 and res["crf_ner"]["micro_f1"] < 1.0
+    assert "| BRAND | 2 | 0.667 | 1.000 |" in out
+    monkeypatch.setattr(report, "PRED", tmp_path / "none")
+    assert report.ner_section({}) == []
