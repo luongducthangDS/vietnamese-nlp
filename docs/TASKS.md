@@ -13,4 +13,4 @@
 ## Approved 2026-12-11 (user approved the night-run proposals, top to bottom)
 - [x] (2026-12-12) Fix `vnlp.data.download()` for VSFC/bank parquet: use `resolve/refs%2Fconvert%2Fparquet/default/<split>/0000.parquet` (the `api/.../parquet` URL returns 400); add a test for the URL builder
 - [x] (2026-12-12) PhoBERT NER results + per-entity F1 (both models) are in `docs/REPORT.md`. CRF preds regenerated (micro-F1 0.5013, identical to before); run `python -m vnlp.train crf-ner` then `python -m vnlp.report ner` (rewrites only the NER section; the full report still needs the gitignored topic preds)
-- [ ] Update `docs/PRD.md`: PhoBERT NER is done, no longer a non-goal (user approved 2026-12-11). The OOD class and relabel tasks stay non-goals
+- [x] (2026-12-12) Update `docs/PRD.md`: PhoBERT NER is done, no longer a non-goal (user approved 2026-12-11). The OOD class and relabel tasks stay non-goals

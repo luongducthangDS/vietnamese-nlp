@@ -22,4 +22,4 @@ Public at github.com/luongducthangDS/vietnamese-nlp.
 - `vnlp.data.download()` is broken for VSFC/bank parquet (HF `api/.../parquet` URL returns 400; `resolve/refs%2Fconvert%2Fparquet/default/<split>/0000.parquet` returns 200). NER jsonl URLs still work. Fixed 2026-12-12 via `parquet_url()` (HEAD on val/bank URLs gave 200; full download not re-run; test checks URL builder only).
 
 ## Next step
-Next: update PRD (NER no longer a non-goal) — top unchecked approved item; OOD class and relabel stay non-goals.
+PRD updated 2026-12-12 (NER removed from non-goals). All approved items are done. Remaining open items (OOD class, relabel) are PRD non-goals and need a user decision to change that.
