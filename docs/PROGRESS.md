@@ -23,7 +23,7 @@ Public at github.com/luongducthangDS/vietnamese-nlp.
 
 ## 2026-12-19 S0 demo (một phần)
 - Thêm `GET /` (vnlp/static/index.html, tiếng Việt, 390 px), `/healthz`, `/benchmark` (đọc artifacts/results.json), 6 mẫu bấm-là-chạy; test_api 5 pass. Mở bằng Playwright ở 390 px: console 0 lỗi/cảnh báo, ảnh `docs/img/demo-390.png`.
-- Dockerfile đọc `$PORT`, train TF-IDF + CRF lúc build từ dữ liệu HF mở (chưa ghim revision dữ liệu). **Chưa build/đo**: Docker daemon tắt trong phiên đêm nên chưa có số RAM.
+- Dockerfile đọc `$PORT`, train TF-IDF + CRF lúc build từ dữ liệu HF mở (chưa ghim revision dữ liệu). Build xong (~4 phút, image 2,75 GB). Chạy `--memory=512m --memory-swap=512m --cpus=0.1`: `/healthz` 200, `/` 200, `/classify` 200 (mẫu cơ sở vật chất → facility 0,9918, auto); RAM đỉnh 176 MiB (memory.peak), ~146 MiB sau vài request, OOMKilled=false. Chỉ mới thử 5 request tuần tự, chưa tải song song.
 - Huấn luyện lại classic trên máy (4 phút): classic_params.json đổi nhẹ so với bản cũ.
 - Chưa làm: PhoBERT từng văn bản (artifacts/phobert_topic không có ở máy này; chỉ so số đo tổng hợp); deploy là việc của user.
 - Lưu ý: CRF NER trong API nhận token thô, không chuẩn hoá như lúc huấn luyện nên span trên mẫu "Sony..." chất lượng kém (hành vi có sẵn, chưa sửa).

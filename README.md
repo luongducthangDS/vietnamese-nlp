@@ -6,7 +6,7 @@ Demo trực tuyến: TODO: link (chưa deploy).
 
 ![Giao diện demo ở 390 px](docs/img/demo-390.png)
 
-Bản demo chạy TF-IDF + LR (chủ đề, cảm xúc) và CRF (thực thể) trực tiếp; PhoBERT quá nặng cho Render free 512 MB nên chỉ hiện số đo đã chạy sẵn. RAM thực tế trong `docker run --memory=512m`: chưa đo (xem docs/PROGRESS.md).
+Bản demo chạy TF-IDF + LR (chủ đề, cảm xúc) và CRF (thực thể) trực tiếp; PhoBERT quá nặng cho Render free 512 MB nên chỉ hiện số đo đã chạy sẵn. RAM đo 2026-12-19 trong `docker run --memory=512m --memory-swap=512m --cpus=0.1`: đỉnh 176 MiB (cgroup `memory.peak` 184 352 768 B), ~146 MiB lúc rảnh sau 5 lần `/classify`, không bị OOM; ảnh image 2,75 GB.
 
 Vietnamese feedback is routed to the team that handles it, prioritised by sentiment, and stripped of
 key fields (product, brand, phone, email). Anything the model is unsure about, including text from
