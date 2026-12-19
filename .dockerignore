@@ -1,7 +1,9 @@
 .venv
 data
-artifacts
 mlruns
 mlflow.db
 tests
 notebooks
+artifacts/*.joblib
+artifacts/phobert_ner
+artifacts/preds

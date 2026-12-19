@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân loại phản hồi tiếng Việt</title>
+<style>
+:root{--bg:#f7f7f4;--fg:#1c1c1a;--card:#fff;--line:#d9d9d2;--acc:#1a56db;--ok:#1a7f4b;--warn:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecece6;--card:#22221f;--line:#3a3a35;--acc:#7aa2ff;--ok:#52c58a;--warn:#f0a050}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:1.4em 0 .4em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+textarea{width:100%;min-height:96px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+button{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;margin:2px 4px 2px 0}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;border:1px solid currentColor;font-size:.9rem}
+.auto{color:var(--ok)}.human{color:var(--warn)}
+mark{background:color-mix(in srgb,var(--acc) 25%,transparent);color:inherit;padding:0 2px;border-radius:3px}
+mark small{font-size:.7em;color:var(--acc);margin-left:2px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}th:first-child,td:first-child{text-align:left}
+.note{font-size:.88rem;opacity:.85}.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>Phân loại phản hồi tiếng Việt</h1>
+<p class="note">Chủ đề → bộ phận xử lý, cảm xúc → mức ưu tiên, thực thể trong văn bản. Văn bản không nằm trong miền huấn luyện sẽ được chuyển cho người. Không lưu dữ liệu bạn nhập.</p>
+<p class="note" id="mode"></p>
+<div id="samples"></div>
+<textarea id="t" maxlength="5000" placeholder="Dán văn bản tiếng Việt vào đây"></textarea>
+<button class="go" id="go">Phân tích</button>
+<div id="out"></div>
+<h2>So sánh mô hình (đo trên tập kiểm tra UIT-VSFC)</h2>
+<div class="card scroll"><table id="bench"></table>
+<p class="note">Đây là số đo đã chạy sẵn khi huấn luyện, không phải kết quả của văn bản bạn vừa nhập. Bản demo trực tuyến chạy TF-IDF + CRF vì PhoBERT quá nặng cho 512 MB RAM.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TOPIC={lecturer:"Giảng viên",training_program:"Chương trình đào tạo",facility:"Cơ sở vật chất",others:"Khác"};
+const SENT={negative:"Tiêu cực",neutral:"Trung tính",positive:"Tích cực"};
+function hl(text,ents){const r=[];for(const e of ents){const i=text.indexOf(e.text);if(i>=0&&!r.some(q=>i<q.j&&i+e.text.length>q.i))r.push({i,j:i+e.text.length,l:e.label})}
+ r.sort((a,b)=>a.i-b.i);let h="",p=0;for(const q of r){h+=esc(text.slice(p,q.i))+`<mark>${esc(text.slice(q.i,q.j))}<small>${esc(q.l)}</small></mark>`;p=q.j}return h+esc(text.slice(p))}
+async function run(){
+  const text=$("t").value.trim(); if(!text)return;
+  $("out").innerHTML='<div class="card">Đang phân tích…</div>';
+  try{
+    const r=await fetch("/classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+    if(!r.ok)throw new Error("Lỗi "+r.status);
+    const d=await r.json(),auto=d.decision==="auto";
+    $("out").innerHTML=`<div class="card"><span class="badge ${auto?"auto":"human"}">${auto?"Tự động chuyển":"Chuyển nhân viên xem lại"}</span>
+    <p><b>Bộ phận:</b> ${esc(d.team)}<br><b>Chủ đề:</b> ${TOPIC[d.topic]||d.topic} · độ tin cậy ${(d.confidence*100).toFixed(1)}% (ngưỡng ${(d.threshold*100).toFixed(1)}%)
+    <br><b>Cảm xúc:</b> ${SENT[d.sentiment]} → ưu tiên ${d.priority==="high"?"cao":"thường"}</p>
+    ${auto?"":`<p class="note">Cờ ngoài phân phối / không chắc chắn: độ tin cậy thấp hơn ngưỡng, văn bản có thể không thuộc miền phản hồi sinh viên.</p>`}
+    <div class="bar"><i style="width:${d.confidence*100}%"></i></div>
+    <p><b>Thực thể:</b> ${d.entities.length?"":"không có"}</p><p>${hl(text,d.entities)}</p>
+    <p class="note">Mô hình đang chạy: ${esc(d.model.topic)} + ${esc(d.model.ner)} (kết quả trực tiếp)</p></div>`;
+  }catch(e){$("out").innerHTML=`<div class="card">Không phân tích được: ${esc(e.message)}</div>`}
+}
+$("go").onclick=run;
+fetch("/static/samples.json").then(r=>r.json()).then(s=>{$("samples").innerHTML=s.map((x,i)=>`<button data-i="${i}">${esc(x.name)}</button>`).join("");
+ $("samples").onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){$("t").value=s[i].text;run()}}});
+fetch("/healthz").then(r=>r.json()).then(h=>{$("mode").textContent=`Chế độ demo nhẹ: chủ đề ${h.topic_model}, thực thể ${h.ner_model}. PhoBERT chỉ có số đo đã chạy sẵn bên dưới.`});
+fetch("/benchmark").then(r=>r.json()).then(b=>{const f=(x,p)=>p?(x*100).toFixed(1)+"%":x.toFixed(3);
+ $("bench").innerHTML="<tr><th>Mô hình</th><th>Macro-F1</th><th>Tự động chuyển</th><th>AUROC ngoài miền</th><th>Độ trễ</th></tr>"+
+ b.map(m=>`<tr><td>${esc(m.name)}</td><td>${f(m.macro_f1)}</td><td>${f(m.coverage,1)}</td><td>${f(m.ood_auroc)}</td><td>${m.p50_ms.toFixed(0)} ms</td></tr>`).join("")});
+</script></body></html>

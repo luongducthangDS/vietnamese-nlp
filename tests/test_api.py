@@ -40,3 +40,11 @@ def test_validation_and_monitoring(client):
     assert client.post("/classify", json={"text": ""}).status_code == 422
     m = client.get("/monitoring").json()
     assert m["requests"] >= 3 and 0 <= m["human_review_rate"] <= 1
+
+
+def test_demo_page_and_benchmark(client):
+    assert "Phân loại phản hồi" in client.get("/").text
+    assert client.get("/healthz").json()["status"] == "ok"
+    names = [b["name"] for b in client.get("/benchmark").json()]
+    assert "PhoBERT" in names and "TF-IDF + LR" in names
+    assert len(client.get("/static/samples.json").json()) >= 5

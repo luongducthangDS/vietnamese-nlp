@@ -15,6 +15,8 @@ from pathlib import Path
 import joblib
 import numpy as np
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from vnlp.classic import sent_features
@@ -69,6 +71,23 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Vietnamese feedback triage", lifespan=lifespan)
+STATIC = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/benchmark")
+def benchmark():
+    """Pre-computed test-set numbers (artifacts/results.json), shown next to the live demo."""
+    r = json.loads((ART / "results.json").read_text())
+    names = {"tfidf_lr_topic": "TF-IDF + LR", "tfidf_svm_topic": "TF-IDF + SVM", "phobert_topic": "PhoBERT"}
+    return [{"name": n, "macro_f1": r[k]["macro_f1"], "coverage": r[k]["coverage"],
+             "ood_auroc": r[k]["ood"]["AUROC"], "p50_ms": r[k]["latency"]["p50_ms"]}
+            for k, n in names.items() if k in r]
 
 
 class Ticket(BaseModel):
@@ -103,6 +122,7 @@ def classify(t: Ticket):
 
 
 @app.get("/health")
+@app.get("/healthz")
 def health():
     return {"status": "ok", "topic_model": M["topic_name"], "ner_model": M["ner_name"], "threshold": M["tau"]}
 

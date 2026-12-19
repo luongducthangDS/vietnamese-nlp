@@ -21,5 +21,12 @@ Public at github.com/luongducthangDS/vietnamese-nlp.
 - PhoBERT NER trained on CPU (8 epochs, ~6 min/epoch) with `vinai/phobert-base` v1, not v2 (v2 returns 401 gated). Span micro-F1 on ViEcomNER test 0.560 (seqeval, exact match) vs CRF 0.501; best val 0.569. Per-type and macro F1 now in REPORT.md (2026-12-12). Model in gitignored `artifacts/phobert_ner/`.
 - `vnlp.data.download()` is broken for VSFC/bank parquet (HF `api/.../parquet` URL returns 400; `resolve/refs%2Fconvert%2Fparquet/default/<split>/0000.parquet` returns 200). NER jsonl URLs still work. Fixed 2026-12-12 via `parquet_url()` (HEAD on val/bank URLs gave 200; full download not re-run; test checks URL builder only).
 
+## 2026-12-19 S0 demo (một phần)
+- Thêm `GET /` (vnlp/static/index.html, tiếng Việt, 390 px), `/healthz`, `/benchmark` (đọc artifacts/results.json), 6 mẫu bấm-là-chạy; test_api 5 pass. Mở bằng Playwright ở 390 px: console 0 lỗi/cảnh báo, ảnh `docs/img/demo-390.png`.
+- Dockerfile đọc `$PORT`, train TF-IDF + CRF lúc build từ dữ liệu HF mở (chưa ghim revision dữ liệu). **Chưa build/đo**: Docker daemon tắt trong phiên đêm nên chưa có số RAM.
+- Huấn luyện lại classic trên máy (4 phút): classic_params.json đổi nhẹ so với bản cũ.
+- Chưa làm: PhoBERT từng văn bản (artifacts/phobert_topic không có ở máy này; chỉ so số đo tổng hợp); deploy là việc của user.
+- Lưu ý: CRF NER trong API nhận token thô, không chuẩn hoá như lúc huấn luyện nên span trên mẫu "Sony..." chất lượng kém (hành vi có sẵn, chưa sửa).
+
 ## Next step
 PRD updated 2026-12-12 (NER removed from non-goals). All approved items are done. Remaining open items (OOD class, relabel) are PRD non-goals and need a user decision to change that.
