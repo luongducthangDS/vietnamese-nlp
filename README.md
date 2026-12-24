@@ -2,7 +2,7 @@
 
 ## Dùng thử
 
-Demo trực tuyến: TODO: link (chưa deploy).
+Demo trực tuyến: https://vietnamese-nlp-demo.onrender.com (Render free, ngủ sau 15 phút không dùng; lần mở đầu chờ khoảng 1 phút).
 
 ![Giao diện demo ở 390 px](docs/img/demo-390.png)
 
